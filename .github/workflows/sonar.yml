@@ -21,13 +21,6 @@ jobs:
           java-version: 8
           distribution: temurin
 
-      - name: Cache SonarCloud packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-
       - name: Cache Maven packages
         uses: actions/cache@v4
         with:
@@ -35,12 +28,10 @@ jobs:
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-m2
 
-      - name: Build, test with JaCoCo, and analyze on SonarCloud
+      - name: Build and test with JaCoCo
+        run: mvn -B clean verify
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          mvn -B clean verify org.sonarsource.scanner.maven:sonar:sonar
-          -Dsonar.projectKey=sonjoknour_SmartFoodDelivery
-          -Dsonar.organization=noursonjok
-          -Dsonar.host.url=https://sonarcloud.io
-          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
